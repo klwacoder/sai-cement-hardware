@@ -13,26 +13,28 @@ function AdminLogin({ onLogin }) {
     setLoading(true)
     setError('')
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    })
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password
+      })
 
-    setLoading(false)
+      if (error) throw error
 
-    if (error) {
-      setError(error.message)
-      return
+      onLogin(data.user)
+    } catch (err) {
+      setError(err.message || 'Login failed. Please try again.')
+    } finally {
+      setLoading(false)
     }
-
-    onLogin(data.user)
   }
 
   return (
     <div className="admin-login">
       <h1>SAI CEMENT & HARDWARE</h1>
+
       <h2>Admin Login</h2>
-      <p>Sign in to manage your shop</p>
+      <p>Sign in to manage your shop inventory.</p>
 
       <form onSubmit={handleLogin}>
         <input
@@ -40,6 +42,7 @@ function AdminLogin({ onLogin }) {
           placeholder="Admin Email"
           value={email}
           onChange={e => setEmail(e.target.value)}
+          autoComplete="username"
           required
         />
 
@@ -48,15 +51,16 @@ function AdminLogin({ onLogin }) {
           placeholder="Admin Password"
           value={password}
           onChange={e => setPassword(e.target.value)}
+          autoComplete="current-password"
           required
         />
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Signing in...' : 'Login'}
+          {loading ? 'Signing in...' : 'Login to Dashboard →'}
         </button>
       </form>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p className="admin-error">{error}</p>}
     </div>
   )
 }
